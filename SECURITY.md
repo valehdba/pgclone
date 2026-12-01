@@ -6,11 +6,13 @@ Security and bug fixes target the current minor release. Older minor lines recei
 
 | Version | Supported |
 |---------|-----------|
-| 4.3.x   | ✅ Active (current — fixes go here) |
-| 4.2.x   | ✅ Security fixes |
-| 4.0.x – 4.1.x | ❌ End of life |
+| 4.10.x  | ✅ Active (current — fixes go here) |
+| 4.9.x   | ✅ Security fixes |
+| 4.0.x – 4.8.x | ❌ End of life |
 | 3.x     | ❌ End of life |
 | ≤ 2.x   | ❌ End of life |
+
+Supported PostgreSQL versions: 14 – 19.
 
 ## Reporting a Vulnerability
 
