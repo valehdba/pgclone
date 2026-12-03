@@ -1,0 +1,11 @@
+#!/bin/sh
+# Smoke test: create the extension in a scratch database on every cluster.
+set -eu
+
+pg_lsclusters -h | while read -r ver name port _; do
+    pg_ctlcluster "$ver" "$name" start 2>/dev/null || true
+    psql="su postgres -c"
+    $psql "psql -p $port -v ON_ERROR_STOP=1 -c 'CREATE DATABASE pgclone_autopkgtest'"
+    $psql "psql -p $port -d pgclone_autopkgtest -v ON_ERROR_STOP=1 -c 'CREATE EXTENSION pgclone' -c 'SELECT extversion FROM pg_extension WHERE extname = '\''pgclone'\'''"
+    $psql "psql -p $port -v ON_ERROR_STOP=1 -c 'DROP DATABASE pgclone_autopkgtest'"
+done

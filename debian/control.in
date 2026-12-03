@@ -1,0 +1,31 @@
+Source: pgclone
+Section: database
+Priority: optional
+Maintainer: Valeh Agayev <valeh.agayev@gmail.com>
+Build-Depends:
+ debhelper-compat (= 13),
+ postgresql-server-dev-all (>= 217~),
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/valehdba/pgclone
+Vcs-Browser: https://github.com/valehdba/pgclone
+Vcs-Git: https://github.com/valehdba/pgclone.git
+
+Package: postgresql-PGVERSION-pgclone
+Architecture: any
+Depends:
+ ${misc:Depends},
+ ${postgresql:Depends},
+ ${shlibs:Depends},
+Description: in-database cloning of PostgreSQL databases, schemas and tables
+ pgclone is a PostgreSQL extension that clones databases, schemas, tables,
+ roles and permissions from one PostgreSQL server to another using only SQL
+ function calls, similar in spirit to Oracle Network Data Pump.
+ .
+ Features include selective columns, row filtering, data masking, async and
+ parallel cloning, materialized views, resume and conflict resolution.
+ .
+ This package is built without the optional Oracle, SQL Server and MySQL
+ source support, so it has no dependencies on third-party database clients.
+ .
+ This package contains the extension for PostgreSQL PGVERSION.

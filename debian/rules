@@ -1,0 +1,19 @@
+#!/usr/bin/make -f
+# Optional Oracle/SQL Server/MySQL support (WITH_ORACLE, WITH_SQLSERVER,
+# WITH_MYSQL) is deliberately NOT enabled: it needs non-PostgreSQL clients.
+
+override_dh_auto_build:
+	+pg_buildext build build-%v
+
+override_dh_auto_test:
+	# Regression tests need two running servers; see debian/tests/.
+
+override_dh_auto_install:
+	+pg_buildext install build-%v postgresql-%v-pgclone
+
+override_dh_auto_clean:
+	+pg_buildext clean build-%v
+	rm -rf build-*
+
+%:
+	dh $@
