@@ -1,0 +1,25 @@
+#!/usr/bin/make -f
+# Optional Oracle/SQL Server/MySQL support (WITH_ORACLE, WITH_SQLSERVER,
+# WITH_MYSQL) is deliberately NOT enabled: it needs non-PostgreSQL clients.
+
+# The Makefile uses $(wildcard sql/...) and writes objects to src/, neither of
+# which works in PGXS out-of-tree builds unless the directories exist.
+override_dh_auto_build:
+	for v in $$(pg_buildext supported-versions $(CURDIR)); do \
+		mkdir -p build-$$v/src; \
+		cp -a sql build-$$v/sql; \
+	done
+	+pg_buildext build build-%v
+
+override_dh_auto_test:
+	# Regression tests need two running servers; see debian/tests/.
+
+override_dh_auto_install:
+	+pg_buildext install build-%v postgresql-%v-pgclone
+
+override_dh_auto_clean:
+	+pg_buildext clean build-%v
+	rm -rf build-*
+
+%:
+	dh $@

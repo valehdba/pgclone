@@ -26,3 +26,6 @@ regression.out
 Thumbs.db
 .claude/
 INSTRUCTIONS.md
+
+# Debian packaging build output
+build-debian/
