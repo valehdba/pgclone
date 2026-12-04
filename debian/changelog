@@ -1,5 +1,5 @@
 pgclone (4.10.0-1) UNRELEASED; urgency=medium
 
-  * Initial packaging (Closes: #XXXXXX, ITP bug number to be filled in).
+  * Initial packaging (Closes: #1156320).
 
  -- Valeh Agayev <valeh.agayev@gmail.com>  Thu, 03 Dec 2026 12:00:00 +0400
