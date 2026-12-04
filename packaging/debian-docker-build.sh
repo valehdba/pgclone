@@ -2,7 +2,8 @@
 # Build, lint and test the Debian packages inside a throwaway container,
 # for every PostgreSQL major version supported by PGDG (14+).
 #
-#   packaging/debian-docker-build.sh [--dry-run] [--no-test] [debian-image]
+#   packaging/debian-docker-build.sh [--dry-run] [--no-test]
+#                                    [--platform=linux/amd64] [debian-image]
 #
 # Output (.deb, .changes, lintian.txt) goes to ./build-debian/ and the
 # source tree is never modified (it is copied into the container).
@@ -10,10 +11,12 @@ set -euo pipefail
 
 DRY_RUN=0
 RUN_TESTS=1
+PLATFORM=()
 while [[ "${1:-}" == --* ]]; do
     case "$1" in
         --dry-run) DRY_RUN=1 ;;
         --no-test) RUN_TESTS=0 ;;
+        --platform=*) PLATFORM=(--platform "${1#--platform=}") ;;
         *) echo "unknown option: $1" >&2; exit 1 ;;
     esac
     shift
@@ -55,12 +58,13 @@ export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
 apt-get install -y -qq --no-install-recommends postgresql-common curl ca-certificates
 /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
-versions=$(ls /out/postgresql-*-pgclone_*.deb | grep -v dbgsym \
+arch=$(dpkg --print-architecture)
+versions=$(ls /out/postgresql-*-pgclone_*_${arch}.deb | grep -v dbgsym \
     | sed -E "s/.*postgresql-([0-9]+)-pgclone_.*/\1/" | sort -n)
 for v in ${versions}; do
     echo "--- PostgreSQL ${v} ---"
     apt-get install -y -qq --no-install-recommends "postgresql-${v}" >/dev/null
-    apt-get install -y -qq "/out/postgresql-${v}-pgclone_"*.deb >/dev/null
+    apt-get install -y -qq "/out/postgresql-${v}-pgclone_"*"_${arch}.deb" >/dev/null
     sh /src/debian/tests/installcheck
     pg_dropcluster --stop "${v}" main
     apt-get purge -y -qq "postgresql-${v}" "postgresql-${v}-pgclone" >/dev/null
@@ -69,7 +73,7 @@ done
 echo "=== installcheck OK ==="
 '
 
-CMD=(docker run --rm -v "${ROOT}:/src:ro" -v "${OUT}:/out" \
+CMD=(docker run --rm ${PLATFORM[@]+"${PLATFORM[@]}"} -v "${ROOT}:/src:ro" -v "${OUT}:/out" \
     "${IMAGE}" bash -c "${INNER}")
 
 if [[ "${DRY_RUN}" == 1 ]]; then
@@ -81,6 +85,6 @@ command -v docker >/dev/null || { echo "docker not found" >&2; exit 1; }
 mkdir -p "${OUT}"
 "${CMD[@]}"
 if [[ "${RUN_TESTS}" == 1 ]]; then
-    docker run --rm -v "${ROOT}:/src:ro" -v "${OUT}:/out:ro" "${IMAGE}" bash -c "${TEST}"
+    docker run --rm ${PLATFORM[@]+"${PLATFORM[@]}"} -v "${ROOT}:/src:ro" -v "${OUT}:/out:ro" "${IMAGE}" bash -c "${TEST}"
 fi
 echo "Artifacts in ${OUT}"

@@ -5,7 +5,7 @@ Maintainer: Valeh Agayev <valeh.agayev@gmail.com>
 Build-Depends:
  debhelper-compat (= 13),
  postgresql-server-dev-all (>= 217~),
-Standards-Version: 4.7.0
+Standards-Version: 4.7.4
 Rules-Requires-Root: no
 Homepage: https://github.com/valehdba/pgclone
 Vcs-Browser: https://github.com/valehdba/pgclone
