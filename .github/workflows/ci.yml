@@ -134,6 +134,8 @@ jobs:
       - name: Install pgTAP and create extensions
         run: |
           PG_CONFIG=/usr/lib/postgresql/${{ matrix.pg_version }}/bin/pg_config
+          # pg_prove (TAP harness) comes from the Debian/Ubuntu package below
+          sudo apt-get install -y -qq libtap-parser-sourcehandler-pgtap-perl
           git clone --depth 1 https://github.com/theory/pgtap.git /tmp/pgtap
           cd /tmp/pgtap && make PG_CONFIG=$PG_CONFIG && sudo make install PG_CONFIG=$PG_CONFIG
 
@@ -146,10 +148,11 @@ jobs:
           psql -h localhost -p 5434 -U postgres -d target_db \
             -c "ALTER DATABASE target_db SET app.source_conninfo = 'host=localhost port=5433 dbname=source_db user=postgres password=testpass';"
 
-      - name: "Test: pgTAP (66 sync tests)"
+      - name: "Test: pgTAP (pg_prove)"
         run: |
-          psql -h localhost -p 5434 -U postgres -d target_db \
-            -f test/pgclone_test.sql
+          # pg_prove exits non-zero on any failed or missing test, unlike psql -f
+          pg_prove -h localhost -p 5434 -U postgres -d target_db --verbose \
+            test/pgclone_test.sql
 
       - name: "Test: Loopback-DDL (roles, verify, report, DDM, diff, preflight)"
         env:
