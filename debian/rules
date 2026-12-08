@@ -17,11 +17,17 @@ override_dh_auto_test:
 override_dh_auto_install:
 	+pg_buildext install build-%v postgresql-%v-pgclone
 
-# ${postgresql:Breaks} is only defined by newer postgresql-common (PGDG) to
-# express the LLVM/JIT compatibility constraint. Give it an empty default so
-# that dpkg-gencontrol is silent whether or not the variable is defined.
+# ${postgresql:Breaks} carries the LLVM/JIT compatibility constraint
+# (postgresql-NN-jit-llvm (<< NN)). pg_buildext writes it into the per-package
+# substvars file with PGDG's postgresql-common, but not with plain Debian's.
+# Only default it to empty when it is missing, so that PGDG's value is kept and
+# dpkg-gencontrol stays silent otherwise. Do not pass -V here: it would take
+# precedence over the substvars file and drop the constraint.
 override_dh_gencontrol:
-	dh_gencontrol -- -Vpostgresql:Breaks=
+	for f in debian/*.substvars; do \
+		grep -q '^postgresql:Breaks=' $$f || echo 'postgresql:Breaks=' >> $$f; \
+	done
+	dh_gencontrol
 
 override_dh_auto_clean:
 	+pg_buildext clean build-%v
