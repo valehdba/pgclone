@@ -46,8 +46,12 @@ echo "============================================"
 echo "Running pgTAP tests..."
 echo "============================================"
 
-# Use psql to run tests (pg_prove may not be installed)
-psql -U postgres -d target_db -f /build/pgclone/test/pgclone_test.sql 2>&1
+# Prefer pg_prove (non-zero exit on any failed test); fall back to psql
+if command -v pg_prove >/dev/null 2>&1; then
+    pg_prove -U postgres -d target_db --verbose /build/pgclone/test/pgclone_test.sql 2>&1
+else
+    psql -U postgres -d target_db -f /build/pgclone/test/pgclone_test.sql 2>&1
+fi
 
 TEST_EXIT=$?
 
