@@ -17,6 +17,12 @@ override_dh_auto_test:
 override_dh_auto_install:
 	+pg_buildext install build-%v postgresql-%v-pgclone
 
+# ${postgresql:Breaks} is only defined by newer postgresql-common (PGDG) to
+# express the LLVM/JIT compatibility constraint. Give it an empty default so
+# that dpkg-gencontrol is silent whether or not the variable is defined.
+override_dh_gencontrol:
+	dh_gencontrol -- -Vpostgresql:Breaks=
+
 override_dh_auto_clean:
 	+pg_buildext clean build-%v
 	rm -rf build-*

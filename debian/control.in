@@ -13,6 +13,8 @@ Vcs-Git: https://github.com/valehdba/pgclone.git
 
 Package: postgresql-PGVERSION-pgclone
 Architecture: any
+Breaks:
+ ${postgresql:Breaks},
 Depends:
  ${misc:Depends},
  ${postgresql:Depends},

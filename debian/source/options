@@ -1,0 +1,4 @@
+# Upstream files changed after the v4.10.0 release (docs, packaging helper
+# scripts, .gitignore). The upstream tarball is used unmodified, so these
+# post-release changes must not appear in the Debian diff.
+extend-diff-ignore = "^(\.gitignore|README\.md|SECURITY\.md|docs/ARCHITECTURE\.md|packaging/.*)$"
